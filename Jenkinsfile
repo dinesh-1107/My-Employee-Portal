@@ -30,7 +30,7 @@ pipeline {
 
         stage('Docker Build') {
             steps {
-                dockerBuild("My-Employee-Portal:v1")
+                dockerBuild("my-employee-portal:v1")
             }
         }
 
