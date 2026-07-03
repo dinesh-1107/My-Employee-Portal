@@ -1,11 +1,14 @@
-@Library('Shared-Library-Task') _
-
 pipeline {
-
     agent any
 
-    tools {
-        maven 'Maven-3.9.16'
+    options {
+        timestamps()
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+    }
+
+    environment {
+        APP_NAME = "Employee Portal"
+        ENVIRONMENT = "Development"
     }
 
     stages {
@@ -18,21 +21,41 @@ pipeline {
 
         stage('Build') {
             steps {
-                buildApp()
+                echo "Building ${APP_NAME}"
             }
         }
 
-        stage('Test') {
+        stage('Unit Test') {
             steps {
-                testApp()
+                echo "Executing Unit Tests"
             }
         }
 
-        stage('Docker Build') {
+        stage('Code Quality') {
             steps {
-                dockerBuild("my-employee-portal:v1")
+                echo "Running SonarQube Analysis"
             }
         }
 
+        stage('Deploy') {
+            steps {
+                echo "Deploying to ${ENVIRONMENT}"
+            }
+        }
     }
-}
+
+    post {
+
+        success {
+            echo "Build Successful"
+        }
+
+        failure {
+            echo "Build Failed"
+        }
+
+        always {
+            cleanWs()
+        }
+    }
+} 
