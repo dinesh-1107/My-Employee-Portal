@@ -22,24 +22,38 @@ pipeline {
         stage('Build') {
             steps {
                 echo "Building ${APP_NAME}"
+                bat 'mvn clean package -DskipTests'
             }
         }
 
         stage('Unit Test') {
             steps {
                 echo "Executing Unit Tests"
+                bat 'mvn test'
             }
         }
 
-        stage('Code Quality') {
+        stage('SonarQube Analysis') {
             steps {
                 echo "Running SonarQube Analysis"
+
+                withSonarQubeEnv('SonarQube') {
+                    bat 'mvn sonar:sonar -Dsonar.projectKey=my-employee-portal'
+                }
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                echo "Building Docker Image"
+                bat 'docker build -t my-employee-portal:v1 .'
             }
         }
 
         stage('Deploy') {
             steps {
                 echo "Deploying to ${ENVIRONMENT}"
+                echo "Deployment stage configured"
             }
         }
     }
@@ -58,4 +72,4 @@ pipeline {
             cleanWs()
         }
     }
-} 
+}
