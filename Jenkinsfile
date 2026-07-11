@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    tools {
+        maven 'Maven-3.9.16'
+    }
+
     options {
         timestamps()
         buildDiscarder(logRotator(numToKeepStr: '10'))
@@ -36,7 +40,6 @@ pipeline {
         stage('SonarQube Analysis') {
             steps {
                 echo "Running SonarQube Analysis"
-
                 withSonarQubeEnv('SonarQube') {
                     bat 'mvn sonar:sonar -Dsonar.projectKey=my-employee-portal'
                 }
@@ -59,7 +62,6 @@ pipeline {
     }
 
     post {
-
         success {
             echo "Build Successful"
         }
