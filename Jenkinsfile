@@ -19,7 +19,9 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                checkout scm
+                git branch: 'main',
+                    credentialsId: 'github-credentials',
+                    url: 'https://github.com/dinesh-1107/My-Employee-Portal.git'
             }
         }
 
